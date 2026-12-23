@@ -40,7 +40,7 @@ On 23 December 2026 we ran the request code of these public projects against it,
 
 | App | Where the address goes |
 |---|---|
-| [Cobalt for Raycast](https://www.raycast.com/thgalmeida/cobalt) | Settings: API Instance URL, API Instance Key |
+| [Cobalt for Raycast](https://www.raycast.com/aelew/cobalt) | Settings: API Instance URL, API Instance Key |
 | [watch-skill](https://github.com/oxbshw/watch-skill) | `WATCHSKILL_COBALT_API_URL`, key behind the address |
 | [summarize](https://github.com/martinopiaggi/summarize) | the cobalt address, key behind it |
 | [Downloader-Bot](https://github.com/Mak5er/Downloader-Bot) | `COBALT_API_URL`, `COBALT_API_KEY` |
