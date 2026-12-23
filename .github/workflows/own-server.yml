@@ -1,0 +1,36 @@
+# The setup of a cobalt server of your own with a key, run as written in suprsonic.ai/articles/error-api-auth-jwt-missing.
+name: Your own server, with a key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: The commands of the guide
+        run: |
+          KEY=$(uuidgen | tr A-Z a-z)
+          echo "{\"$KEY\": {\"name\": \"my bot\", \"limit\": \"unlimited\"}}" > keys.json
+
+          docker run -d --name cobalt --restart unless-stopped -p 9000:9000 \
+            -v "$PWD/keys.json:/keys.json:ro" \
+            -e API_URL=http://localhost:9000/ \
+            -e API_KEY_URL=file:///keys.json \
+            -e API_AUTH_REQUIRED=1 \
+            ghcr.io/imputnet/cobalt:11
+
+          timeout 60 sh -c 'until curl -sf http://localhost:9000/ >/dev/null; do sleep 1; done'
+          ask() { curl -s -X POST http://localhost:9000/ -H "Accept: application/json" -H "Content-Type: application/json" "$@"; echo; }
+          LINK='{"url": "https://x.com/SpaceX/status/1845442658397049011"}'
+          echo "with the key:";      ask -H "Authorization: Api-Key $KEY" -d "$LINK" | tee with.json
+          echo "without a key:";     ask -d "$LINK"
+          echo "as Bearer:";         ask -H "Authorization: Bearer $KEY" -d "$LINK"
+          echo "not a UUID:";        ask -H "Authorization: Api-Key my-key" -d "$LINK"
+          echo "unknown key:";       ask -H "Authorization: Api-Key $(uuidgen)" -d "$LINK"
+          echo "an old app's field:"; ask -H "Authorization: Api-Key $KEY" -d '{"url": "https://x.com/SpaceX/status/1845442658397049011", "vQuality": "720"}'
+          jq -e '.url' with.json >/dev/null
