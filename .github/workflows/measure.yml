@@ -36,6 +36,14 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:9001/ >/dev/null; do sleep 1; done'
           node tests/measure.mjs "cobalt 11 with its session generator" http://localhost:9001/
           docker logs session 2>&1 | tail -5
+      - name: The version volunteers keep up to date, with the settings its guide gives
+        if: always()
+        run: |
+          docker run -d --name kept -p 9002:9000 --tmpfs /tmp:rw,nosuid,nodev,size=256m -e API_URL=http://localhost:9002/ -e YOUTUBE_GENERATE_PO_TOKENS=1 -e YOUTUBE_USE_ONESIE=1 ghcr.io/zimpatrick/cobalt:staging
+          timeout 90 sh -c 'until curl -sf http://localhost:9002/ >/dev/null; do sleep 1; done'
+          curl -s http://localhost:9002/ | jq -c '{version: .cobalt.version, commit: .git.commit}'
+          node tests/measure.mjs "cobalt as volunteers keep it" http://localhost:9002/
+          docker logs kept 2>&1 | tail -15 | cut -c1-300
 
   # It fetches from its own addresses, so one machine asks: which machine that is changes nothing.
   hosted:
