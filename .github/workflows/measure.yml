@@ -1,4 +1,5 @@
-# What a cobalt server of your own and Suprsonic's hosted one bring home on eight cloud machines, each with an address of its own.
+# What a cobalt server of your own brings home on eight cloud machines, each with an address of its own, and what
+# Suprsonic's hosted one does.
 name: Video servers, measured
 
 on:
@@ -35,9 +36,19 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:9001/ >/dev/null; do sleep 1; done'
           node tests/measure.mjs "cobalt 11 with its session generator" http://localhost:9001/
           docker logs session 2>&1 | tail -5
+
+  # It fetches from its own addresses, so one machine asks: which machine that is changes nothing.
+  hosted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
       - name: Suprsonic's hosted server
-        if: always()
         run: |
-          if [ -n "$VIDEO_SERVER_KEY" ]; then node tests/measure.mjs "Suprsonic's video server" "https://suprsonic.ai/v1/video/server?"; fi
+          if [ -z "$VIDEO_SERVER_KEY" ]; then echo "no key here"; exit 0; fi
+          node tests/measure.mjs "Suprsonic's video server" "https://suprsonic.ai/v1/video/server?"
         env:
           VIDEO_SERVER_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
