@@ -69,15 +69,26 @@ that never expire: about $0.054 a video.
 
 ## Or run your own
 
-cobalt is free and open source, and for sites besides YouTube a server of your own does the job. To see what yours brings
-home, this repository has a small test. It asks any such server for sixteen public videos and needs nothing but Node:
+cobalt is free and open source, and for sites besides YouTube a server of your own does the job. On 23 December 2026 we asked
+each server for sixteen public videos, eight of them on YouTube:
+
+| Server | YouTube | TikTok, Instagram, X, Facebook |
+|---|---|---|
+| cobalt 11.7.1 on a home connection | 2 of 8 | 8 of 8 |
+| cobalt 11.7.1 on eight cloud machines | 8 of 64 | 59 of 64 |
+| cobalt 11.8, the version volunteers maintain, same machines | 8 of 64 | 51 of 64 |
+| this hosted server | 8 of 8 | 8 of 8 |
+
+The eight YouTube videos in the cloud are one famous video, once on each machine.
+[This workflow](https://github.com/founden-bot/suprsonic-video-server/actions/workflows/measure.yml) shows the runs. To see what
+your own server brings home (needs only Node):
 
 ```sh
 node tests/measure.mjs "my server" http://localhost:9000/
 ```
 
-[This workflow](https://github.com/founden-bot/suprsonic-video-server/actions/workflows/measure.yml) runs it on eight cloud
-machines, against a cobalt server set up as its guide says and against ours.
+How to set one up with a key, and what its error codes mean:
+[error.api.auth.jwt.missing](https://suprsonic.ai/articles/error-api-auth-jwt-missing?utm_source=video-server&utm_medium=github).
 
 ## Good to know
 
