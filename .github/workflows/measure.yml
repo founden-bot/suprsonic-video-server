@@ -1,0 +1,43 @@
+# What a cobalt server of your own and Suprsonic's hosted one bring home on eight cloud machines, each with an address of its own.
+name: Video servers, measured
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: A cobalt server as its guide sets it up
+        run: |
+          docker run -d --name plain -p 9000:9000 -e API_URL=http://localhost:9000/ ghcr.io/imputnet/cobalt:11
+          timeout 60 sh -c 'until curl -sf http://localhost:9000/ >/dev/null; do sleep 1; done'
+          curl -s http://localhost:9000/ | jq -c '{version: .cobalt.version}'
+          node tests/measure.mjs "cobalt 11, as it comes" http://localhost:9000/
+      - name: The same with its session generator, the setting its docs give for YouTube
+        if: always()
+        run: |
+          docker run -d --name session --network host ghcr.io/imputnet/yt-session-generator:webserver
+          docker run -d --name helped --network host -e API_PORT=9001 -e API_URL=http://localhost:9001/ -e YOUTUBE_SESSION_SERVER=http://localhost:8080/ ghcr.io/imputnet/cobalt:11
+          timeout 120 sh -c 'until curl -sf http://localhost:8080/token | grep -q potoken; do sleep 3; done' && echo "it made a token" || echo "it made no token"
+          timeout 60 sh -c 'until curl -sf http://localhost:9001/ >/dev/null; do sleep 1; done'
+          node tests/measure.mjs "cobalt 11 with its session generator" http://localhost:9001/
+          docker logs session 2>&1 | tail -5
+      - name: Suprsonic's hosted server
+        if: always()
+        run: |
+          if [ -n "$VIDEO_SERVER_KEY" ]; then node tests/measure.mjs "Suprsonic's video server" "https://suprsonic.ai/v1/video/server?"; fi
+        env:
+          VIDEO_SERVER_KEY: ${{ secrets.SUPRSONIC_API_KEY }}
