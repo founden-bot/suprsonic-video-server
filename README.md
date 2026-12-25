@@ -59,7 +59,7 @@ cobalt's own website cannot use it: its settings accept only keys written in its
 | `audioFormat` | `mp3`, or M4A for every other value |
 | other fields | read and left aside |
 
-Photo posts, private videos and streams that are still live do not arrive. A video can be up to 3 hours and 2 GB.
+Photo posts, private videos and streams that are still live do not arrive. A video can be up to 12 hours and 2 GB.
 
 ## What it costs
 
