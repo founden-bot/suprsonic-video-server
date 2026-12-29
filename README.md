@@ -64,8 +64,8 @@ Photo posts, private videos and streams that are still live do not arrive. A vid
 ## What it costs
 
 3 credits a video whatever its length, 2 for its sound, nothing for a video that does not arrive or a link nobody opens. The
-same file again within an hour is free. [$9 once buys 500 credits](https://suprsonic.ai/pricing?utm_source=video-server&utm_medium=github)
-that never expire: about $0.054 a video.
+same file again within an hour is free. [$9 once buys 500 credits](https://suprsonic.ai/pricing?utm_source=video-server&utm_medium=github),
+valid for 12 months: about $0.054 a video.
 
 ## Or run your own
 
